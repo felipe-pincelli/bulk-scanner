@@ -85,7 +85,7 @@ export async function buildYugioh(builder: IndexBuilder): Promise<string> {
   let skippedPrize = 0;
   for await (const { group: g, set, products, pricesByProduct } of tcgGroups(categoryId, fixture)) {
     groups++;
-    const byNumber = new Map<string, { name: string; unl: number[]; first: number[]; special: number[] }>();
+    const byNumber = new Map<string, { name: string; unl: number[]; first: number[]; special: number[]; image: number }>();
     for (const prod of products) {
       const number = productNumber(prod);
       if (!number) continue; // produtos selados
@@ -98,12 +98,13 @@ export async function buildYugioh(builder: IndexBuilder): Promise<string> {
         continue;
       }
       let e = byNumber.get(number);
-      if (!e) byNumber.set(number, (e = { name, unl: [], first: [], special: [] }));
+      if (!e) byNumber.set(number, (e = { name, unl: [], first: [], special: [], image: prod.productId }));
       if (isSpecialProduct(prod.name)) {
         const v = Math.max(unl ?? 0, first ?? 0);
         if (v) e.special.push(v);
       } else {
         e.name = name;
+        e.image = prod.productId; // miniatura: a versão comum
         if (unl !== null) e.unl.push(unl);
         if (first !== null) e.first.push(first);
       }
@@ -115,7 +116,7 @@ export async function buildYugioh(builder: IndexBuilder): Promise<string> {
       const first = e.first.length ? Math.max(...e.first) : null;
       const special = e.special.length ? Math.max(...e.special) : null;
       builder.addName(e.name);
-      builder.addPrinting(e.name, set, g.name, number, usd, first, special);
+      builder.addPrinting(e.name, set, g.name, number, usd, first, special, e.image);
     }
   }
   console.log(`[yugioh] coleções: ${groups} · produtos de cartas: ${cards} · premiação ignorada: ${skippedPrize}`);

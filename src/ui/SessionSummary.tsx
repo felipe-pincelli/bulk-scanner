@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CardThumb } from './CardThumb';
 import { ExportPanel } from './ExportPanel';
 import type { GameProvider } from '../core/games/types';
 import { CONDITIONS, effectiveLevel, entryRangeUsd, finishOptions, type Condition, type Finish } from '../core/session/finish';
@@ -19,6 +20,7 @@ function EntryRow({
   onRemove,
   onFinish,
   onCondition,
+  onEdit,
 }: {
   e: SessionEntry;
   game: GameProvider;
@@ -26,12 +28,17 @@ function EntryRow({
   onRemove: () => void;
   onFinish: (f: Finish) => void;
   onCondition: (c: Condition) => void;
+  onEdit: () => void;
 }) {
   const p = e.price;
   const r = entryRangeUsd(e);
   const options = finishOptions(e);
   return (
     <li className={`entry lvl-${effectiveLevel(e, minBrl)}`}>
+      <button className="entry-thumb" onClick={onEdit} aria-label={`Trocar versão de ${e.cardName}`}>
+        <CardThumb url={game.imageUrl(e.printing ?? null, e.cardName)} alt={e.cardName} size="sm" />
+      </button>
+      <div className="entry-body">
       <div className="entry-main">
         <strong>
           {e.cardName}
@@ -50,9 +57,14 @@ function EntryRow({
             : p?.maxSetName
               ? `Edição não identificada · mais cara: ${p.maxSetName}${p.maxFinish && p.maxFinish !== 'nonfoil' ? ` (${game.finishLabels[p.maxFinish]})` : ''}`
               : 'Sem preço'}
-        <button className="link" onClick={onRemove} aria-label={`Remover ${e.cardName}`}>
-          remover
-        </button>
+        <span>
+          <button className="link" onClick={onEdit}>
+            versão
+          </button>{' '}
+          <button className="link" onClick={onRemove} aria-label={`Remover ${e.cardName}`}>
+            remover
+          </button>
+        </span>
       </div>
       {options.length > 1 && (
         <div className="finish" role="group" aria-label="Acabamento">
@@ -83,6 +95,7 @@ function EntryRow({
         ))}
         {!e.condition && <span className="muted small">condição</span>}
       </div>
+      </div>
     </li>
   );
 }
@@ -94,6 +107,7 @@ export function SessionSummaryView({
   onRemove,
   onFinish,
   onCondition,
+  onEdit,
   onContinue,
   onNewSession,
 }: {
@@ -103,6 +117,7 @@ export function SessionSummaryView({
   onRemove: (id: string) => void;
   onFinish: (id: string, f: Finish) => void;
   onCondition: (id: string, c: Condition) => void;
+  onEdit: (id: string) => void;
   onContinue: () => void;
   onNewSession: () => void;
 }) {
@@ -117,6 +132,7 @@ export function SessionSummaryView({
       onRemove={() => onRemove(e.id)}
       onFinish={(f) => onFinish(e.id, f)}
       onCondition={(c) => onCondition(e.id, c)}
+      onEdit={() => onEdit(e.id)}
     />
   );
 

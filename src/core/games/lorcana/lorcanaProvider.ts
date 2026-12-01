@@ -44,4 +44,6 @@ export const lorcanaProvider: GameProvider = {
   },
   exportPlainLabel: 'Lista — Dreamborn, Inkdecks, Lorcanito ("4 Mickey Mouse - Brave Little Tailor")',
   importHint: 'Para montadores de deck (Dreamborn, Inkdecks…), use a lista simples: "quantidade + nome completo".',
+  // Miniatura do TCGplayer (id do produto guardado no índice).
+  imageUrl: (p) => (p?.imageId ? `https://tcgplayer-cdn.tcgplayer.com/product/${p.imageId}_200w.jpg` : null),
 };

@@ -27,9 +27,16 @@ import {
   saveSession,
   setEntryCondition,
   setEntryFinish,
+  setEntryPrinting,
   type Session,
+  formatBrl,
+  type SessionEntry,
 } from '../core/session/session';
+import { entryRangeUsd } from '../core/session/finish';
+import type { Printing } from '../core/games/types';
 import { SessionSummaryView } from './SessionSummary';
+import { CardThumb } from './CardThumb';
+import { VersionPicker } from './VersionPicker';
 import { UpdateBanner } from './UpdateBanner';
 
 /**
@@ -170,6 +177,8 @@ export function App() {
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const [showSummary, setShowSummary] = useState(false);
+  /** Carta aberta na janela de correção (trocar versão / excluir). */
+  const [editId, setEditId] = useState<string | null>(null);
   const sessionLoaded = useRef(false);
   const [alertSettings, setAlertSettings] = useState<AlertSettings>(alertRef.current);
   const [minInput, setMinInput] = useState(String(alertRef.current.minBrl));
@@ -511,6 +520,29 @@ export function App() {
     .join(' · ');
   const current = read?.match ? evaluateAlert(shownPrice, rate?.usdBrl ?? null, alertSettings) : null;
   const history = [...session.entries].reverse();
+  const editing = editId ? session.entries.find((e) => e.id === editId) : undefined;
+  const pickVersion = (entry: SessionEntry, p: Printing) => {
+    const price = priceForPrintings([p]);
+    const decision = evaluateAlert(price, entry.usdBrl ?? rate?.usdBrl ?? null, alertRef.current);
+    setSession((s) =>
+      setEntryPrinting(s, entry.id, { printing: p, set: p.set, price, level: decision.level, valueBrl: decision.valueBrl }),
+    );
+    setEditId(null);
+  };
+  // Sem versão identificada: mostra uma versão da carta (a mais cara) só como referência.
+  const thumbOf = (e: SessionEntry) => {
+    const exact = game.imageUrl(e.printing ?? null, e.cardName);
+    if (exact) return exact;
+    const all = e.price?.printings?.length ? e.price.printings : (prices.get(e.cardName)?.printings ?? []);
+    const ref = all.find((p) => p.set === (e.set ?? e.price?.maxSet)) ?? all[0] ?? null;
+    return game.imageUrl(ref, e.cardName);
+  };
+  const whereOf = (e: SessionEntry) =>
+    e.printing
+      ? `${e.printing.setName} · nº ${e.printing.number}`
+      : e.set
+        ? `${e.price?.maxSetName || e.set.toUpperCase()} · versão?`
+        : 'edição não identificada — toque para escolher';
   const alertCount = history.filter((h) => h.level === 'yellow' || h.level === 'red').length;
 
   return (
@@ -580,11 +612,25 @@ export function App() {
           onRemove={(id) => setSession((s) => removeEntry(s, id))}
           onFinish={(id, f) => setSession((s) => setEntryFinish(s, id, f))}
           onCondition={(id, c) => setSession((s) => setEntryCondition(s, id, c))}
+          onEdit={(id) => setEditId(id)}
           onContinue={() => {
             setShowSummary(false);
             void start();
           }}
           onNewSession={startNewSession}
+        />
+      )}
+      {editing && (
+        <VersionPicker
+          game={game}
+          entry={editing}
+          price={prices.get(editing.cardName)}
+          onPick={(p) => pickVersion(editing, p)}
+          onDelete={() => {
+            setSession((s) => removeEntry(s, editing.id));
+            setEditId(null);
+          }}
+          onClose={() => setEditId(null)}
         />
       )}
       {flash && <div key={flash.id} className={`flash ${flash.level}`} onAnimationEnd={() => setFlash(null)} />}
@@ -608,6 +654,39 @@ export function App() {
         {read?.match && <EditionLine view={ed} hasPrintings={(prices.get(read.match.cardName)?.printings?.length ?? 0) > 1} />}
         {read?.match && <PriceLine info={shownPrice} rate={rate} game={game} />}
         {read?.match && lotLabel && <div className="muted small">preço considerando o lote: {lotLabel}</div>}
+
+        {history.length > 0 && (
+          <div className="recent">
+            <button
+              className={`last-card lvl-${history[0].level}`}
+              onClick={() => setEditId(history[0].id)}
+              aria-label={`Corrigir ${history[0].cardName}`}
+            >
+              <CardThumb key={thumbOf(history[0]) ?? history[0].id} url={thumbOf(history[0])} alt={history[0].cardName} />
+              <span className="last-text">
+                <span className="muted small">Última carta</span>
+                <b>{history[0].cardName}</b>
+                <span className="muted small">{whereOf(history[0])}</span>
+                <span className="small">
+                  {(() => {
+                    const r = entryRangeUsd(history[0]);
+                    return r.min === r.max ? formatBrl(r.max, history[0].usdBrl) : `${formatBrl(r.min, history[0].usdBrl)} – ${formatBrl(r.max, history[0].usdBrl)}`;
+                  })()}
+                </span>
+                <span className="link small">trocar versão ou excluir</span>
+              </span>
+            </button>
+            {history.length > 1 && (
+              <div className="recent-strip" aria-label="Cartas anteriores">
+                {history.slice(1, 9).map((h) => (
+                  <button key={h.id} className={`mini lvl-${h.level}`} onClick={() => setEditId(h.id)} title={h.cardName}>
+                    <CardThumb key={thumbOf(h) ?? h.id} url={thumbOf(h)} alt={h.cardName} size="sm" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <label className="min-row">
           Alertar a partir de
@@ -700,7 +779,7 @@ export function App() {
             {history.map((h) => {
               const p = h.price;
               return (
-                <li key={h.id} className={h.level}>
+                <li key={h.id} className={h.level} onClick={() => setEditId(h.id)}>
                   {h.cardName}{' '}
                   <span className="muted">
                     — {formatPrice(p?.minUsd ?? null, rate)} a {formatPrice(p?.maxUsd ?? null, rate)}

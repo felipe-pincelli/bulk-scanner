@@ -53,7 +53,7 @@ export async function buildLorcana(builder: IndexBuilder): Promise<string> {
         continue;
       }
       builder.addName(name);
-      builder.addPrinting(name, set, g.name, number, usd, foil, null);
+      builder.addPrinting(name, set, g.name, number, usd, foil, null, prod.productId);
       cards++;
     }
   }

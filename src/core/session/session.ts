@@ -81,6 +81,15 @@ export function setEntryFinish(session: Session, id: string, finish: Finish): Se
   return { ...session, entries: session.entries.map((e) => (e.id === id ? { ...e, finish } : e)) };
 }
 
+/** Corrige a versão (impressão) de uma leitura, com o preço e o alerta recalculados. */
+export function setEntryPrinting(
+  session: Session,
+  id: string,
+  patch: Pick<SessionEntry, 'printing' | 'set' | 'price' | 'level' | 'valueBrl'>,
+): Session {
+  return { ...session, entries: session.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)) };
+}
+
 export function setEntryCondition(session: Session, id: string, condition: Condition): Session {
   return { ...session, entries: session.entries.map((e) => (e.id === id ? { ...e, condition } : e)) };
 }

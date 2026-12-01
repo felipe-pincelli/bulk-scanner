@@ -93,7 +93,7 @@ export async function buildOnePiece(builder: IndexBuilder): Promise<string> {
   for await (const { group: g, set, products, pricesByProduct } of tcgGroups(categoryId, fixture)) {
     groups++;
     // Junta as versões de cada código ("OP11-041") numa impressão só.
-    const byNumber = new Map<string, { name: string; base: number[]; parallel: number[]; special: number[] }>();
+    const byNumber = new Map<string, { name: string; base: number[]; parallel: number[]; special: number[]; image: number }>();
     for (const prod of products) {
       const number = productNumber(prod);
       if (!number) continue; // produtos selados (boosters, caixas)
@@ -108,8 +108,11 @@ export async function buildOnePiece(builder: IndexBuilder): Promise<string> {
       }
       if (/\(/.test(name)) keptParens.add(name);
       let entry = byNumber.get(number);
-      if (!entry) byNumber.set(number, (entry = { name, base: [], parallel: [], special: [] }));
-      if (variant === 'base') entry.name = name;
+      if (!entry) byNumber.set(number, (entry = { name, base: [], parallel: [], special: [], image: prod.productId }));
+      if (variant === 'base') {
+        entry.name = name;
+        entry.image = prod.productId; // miniatura: a versão comum
+      }
       if (price !== null) entry[variant].push(price);
       cards++;
     }
@@ -120,7 +123,7 @@ export async function buildOnePiece(builder: IndexBuilder): Promise<string> {
       const parallel = e.parallel.length ? Math.max(...e.parallel) : null;
       const special = e.special.length ? Math.max(...e.special) : null;
       builder.addName(e.name);
-      builder.addPrinting(e.name, set, g.name, number, usd, parallel, special);
+      builder.addPrinting(e.name, set, g.name, number, usd, parallel, special, e.image);
     }
   }
   console.log(`[onepiece] coleções: ${groups} · produtos de cartas: ${cards}`);

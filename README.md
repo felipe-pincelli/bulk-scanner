@@ -138,6 +138,22 @@ Se ela sair e voltar (por exemplo, outra cópia), alerta de novo.
 **Som no iPhone:** no iOS 16.4 ou mais recente, toca mesmo com a chave de silencioso
 ligada. Em versões antigas, desligue o modo silencioso. Confira o volume de mídia.
 
+### Miniatura e correção da carta
+
+Logo abaixo da câmera aparece a **última carta** escaneada: miniatura, nome,
+coleção/número e preço; ao lado, as miniaturas das anteriores. Tocando em
+qualquer uma (ou na carta da lista "Cartas da sessão", ou no botão **versão** do
+resumo), abre a janela de correção:
+- **Trocar a versão:** lista todas as versões da carta (miniatura, coleção, número
+  e preço; com busca quando há muitas). Ao escolher, o preço e o alerta são
+  recalculados com aquela versão — e ela vale para a exportação.
+- **Excluir esta carta:** se o app reconheceu a carta errada.
+
+Sem a versão identificada, a miniatura mostra uma versão da carta só como
+referência. As imagens vêm do Scryfall (Magic) e do TCGplayer (demais jogos),
+precisam de internet na primeira vez e ficam guardadas no aparelho (as mais
+recentes, até ~400).
+
 ## 4. Resumo da sessão e exportação
 
 Ao tocar em **Parar**:

@@ -85,4 +85,9 @@ export const magicProvider: GameProvider = {
     cardNumber: (n) => n ?? '',
     extras: { foil: 'Foil', etched: 'Foil Etched' },
   },
+  // Miniatura do Scryfall: pela edição + número (impressão exata) ou pelo nome.
+  imageUrl: (p, name) =>
+    p?.number
+      ? `https://api.scryfall.com/cards/${p.set}/${encodeURIComponent(p.number)}?format=image&version=small`
+      : `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(name)}&format=image&version=small`,
 };

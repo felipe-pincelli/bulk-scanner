@@ -45,7 +45,7 @@ export async function buildPokemon(builder: IndexBuilder): Promise<string> {
       if (!name) continue;
       const { usd, foil, etched } = splitPrices(pricesByProduct.get(prod.productId) ?? []);
       builder.addName(name);
-      builder.addPrinting(name, set, g.name, number, usd, foil, etched);
+      builder.addPrinting(name, set, g.name, number, usd, foil, etched, prod.productId);
       cards++;
     }
   }

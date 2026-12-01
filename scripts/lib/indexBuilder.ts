@@ -7,7 +7,10 @@ import { writeFileSync } from 'node:fs';
 
 export type Finish = 'nonfoil' | 'foil' | 'etched' | '';
 /** [edição, nº de colecionador, preço normal, preço foil, preço etched/especial] (US$) */
-export type PrintingRow = [set: string, number: string, usd: number | null, foil: number | null, etched: number | null];
+/** [edição, nº, normal, foil, etched, imagem?] — imagem = id do produto no TCGplayer (miniatura). */
+export type PrintingRow =
+  | [set: string, number: string, usd: number | null, foil: number | null, etched: number | null]
+  | [set: string, number: string, usd: number | null, foil: number | null, etched: number | null, image: number];
 export type IndexRow = [
   name: string,
   minUsd: number | null, // impressão mais barata (versão normal; se não houver, a foil)
@@ -42,6 +45,8 @@ export class IndexBuilder {
     usd: number | null,
     foil: number | null,
     etched: number | null,
+    /** id do produto no TCGplayer, para a miniatura (jogos do TCGCSV). */
+    image?: number,
   ) {
     const row = this.addName(name);
     if (usd !== null) {
@@ -64,7 +69,7 @@ export class IndexBuilder {
       this.sets[set] = setName;
       let list = this.printings.get(name);
       if (!list) this.printings.set(name, (list = []));
-      list.push([set, number, usd, foil, etched]);
+      list.push(image ? [set, number, usd, foil, etched, image] : [set, number, usd, foil, etched]);
     }
   }
 

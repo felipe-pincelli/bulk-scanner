@@ -49,4 +49,6 @@ export const yugiohProvider: GameProvider = {
     cardNumber: (n) => n ?? '',
     extras: { foil: '1ª Edição', etched: '' },
   },
+  // Miniatura do TCGplayer (id do produto guardado no índice).
+  imageUrl: (p) => (p?.imageId ? `https://tcgplayer-cdn.tcgplayer.com/product/${p.imageId}_200w.jpg` : null),
 };

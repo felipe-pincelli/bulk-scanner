@@ -20,7 +20,7 @@ export interface IndexFile {
     string,
     string,
     PriceInfo['maxFinish'],
-    [string, string, number | null, number | null, number | null][]?,
+    ([string, string, number | null, number | null, number | null] | [string, string, number | null, number | null, number | null, number])[]?,
   ][];
   aliases: Record<string, string>;
   sets?: Record<string, string>;
@@ -33,13 +33,14 @@ export function parseIndex(json: unknown, opts: { splitFaces?: boolean } = {}): 
   const sets = file.sets ?? {};
 
   for (const [name, minUsd, maxNonfoilUsd, maxUsd, maxSet, maxSetName, maxFinish, rawPrintings] of file.rows) {
-    const printings: Printing[] | undefined = rawPrintings?.map(([set, number, usd, usdFoil, usdEtched]) => ({
+    const printings: Printing[] | undefined = rawPrintings?.map(([set, number, usd, usdFoil, usdEtched, imageId]) => ({
       set,
       setName: sets[set] ?? set.toUpperCase(),
       number,
       usd,
       usdFoil,
       usdEtched,
+      ...(imageId ? { imageId } : {}),
     }));
     prices.set(name, { minUsd, maxNonfoilUsd, maxUsd, maxSet, maxSetName, maxFinish, printings });
     entries.push({ matchText: name, cardName: name });

@@ -27,6 +27,8 @@ export interface Printing {
   usd: number | null;
   usdFoil: number | null;
   usdEtched: number | null;
+  /** id do produto no TCGplayer (miniatura), nos jogos que vêm do TCGCSV. */
+  imageId?: number;
 }
 
 /** Faixa de preço de uma carta (todas as impressões), em dólares. */
@@ -134,6 +136,11 @@ export interface GameProvider {
   exportPlainLabel: string;
   /** Dica de onde importar a lista. */
   importHint: string;
+  /**
+   * Endereço da miniatura da carta (impressão exata, se conhecida; senão, pelo
+   * nome). null se o jogo não tiver imagem para essa carta.
+   */
+  imageUrl: (printing: Printing | null, cardName: string) => string | null;
   /**
    * Exportação no formato da "Liga" do jogo (LigaMagic, LigaPokémon, LigaYuGiOh,
    * LigaOnePiece — todas na mesma plataforma).

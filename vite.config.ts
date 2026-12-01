@@ -45,6 +45,17 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'tesseract', expiration: { maxEntries: 12 } },
           },
+          {
+            // Miniaturas das cartas (Scryfall e TCGplayer): ficam guardadas no aparelho.
+            urlPattern: ({ url }) =>
+              /(^|\.)scryfall\.(com|io)$/.test(url.hostname) || url.hostname === 'tcgplayer-cdn.tcgplayer.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'card-images',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
         ],
       },
     }),

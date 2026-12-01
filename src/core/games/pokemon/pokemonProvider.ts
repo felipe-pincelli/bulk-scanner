@@ -46,4 +46,6 @@ export const pokemonProvider: GameProvider = {
     cardNumber: (n) => (n ? n.split('/')[0].replace(/^0+(?=\d)/, '') : ''),
     extras: { foil: 'Reverse Foil', etched: '1ª Edição' },
   },
+  // Miniatura do TCGplayer (id do produto guardado no índice).
+  imageUrl: (p) => (p?.imageId ? `https://tcgplayer-cdn.tcgplayer.com/product/${p.imageId}_200w.jpg` : null),
 };
